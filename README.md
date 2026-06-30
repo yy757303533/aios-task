@@ -222,16 +222,16 @@ AIOS_REPOS=aios,zstack,zstack-ui-next,zstack-woodpecker
 
 ## 最小实现形态
 
-第一版先做本地后端、CLI 和文件化任务，不先做完整 Web。
+第一版先做本地后端、CLI、HTTP API、静态前端和文件化任务，不做复杂 Web 平台。
 
 推荐技术取舍：
 
 | 部分 | 第一版做法 |
 |---|---|
-| 后端 | Python 标准库核心逻辑；FastAPI 等 HTTP 层后补 |
+| 后端 | Python 标准库核心逻辑和标准库 HTTP API |
 | 数据存储 | 文件优先，`runs/<task-id>/` 保存任务产物 |
 | 数据库 | 暂不引入；需要列表、筛选、统计后再加 SQLite |
-| 前端 | 暂不做或只做极简页面；先用 CLI/应用门面验证流程 |
+| 前端 | 零依赖静态页面，由后端服务直接托管 |
 | LLM | 先抽 Michelle 的 gateway 思路，做简化版 provider 调用 |
 | 外部系统 | 先只读，写入动作进入待确认队列 |
 
@@ -241,6 +241,8 @@ AIOS_REPOS=aios,zstack,zstack-ui-next,zstack-woodpecker
 backend/app/
   app.py             # 标准库应用门面
   cli.py             # 本地命令入口
+  server.py          # HTTP 服务启动入口
+  http_api.py        # API 和静态前端托管
   config.py
   models/
     task.py
@@ -265,7 +267,23 @@ backend/app/
     runs.py
 ```
 
-当前先提供 CLI，HTTP API 等 FastAPI 依赖引入后再补。CLI 命令保持和未来 API 一一对应：
+### 启动服务
+
+后端 API 和前端页面用同一个命令启动：
+
+```bash
+python3 -m backend.app.server --host 127.0.0.1 --port 8000
+```
+
+打开：
+
+```text
+http://127.0.0.1:8000/
+```
+
+### CLI
+
+CLI 命令和 HTTP API 保持一一对应：
 
 ```bash
 python3 -m backend.app.cli health
@@ -276,7 +294,9 @@ python3 -m backend.app.cli analyze ZSTAC-84946
 python3 -m backend.app.cli show ZSTAC-84946
 ```
 
-未来第一批 HTTP API 只保留流程必需项：
+### HTTP API
+
+第一批 HTTP API 只保留流程必需项：
 
 | API | 作用 |
 |---|---|
@@ -288,7 +308,7 @@ python3 -m backend.app.cli show ZSTAC-84946
 | `POST /tasks/{task_id}/analyze` | 生成分析、计划、结果草稿 |
 | `POST /actions/{action_id}/confirm` | 人工确认后执行写入动作 |
 
-这套结构的重点是先把真实任务跑通。UI、数据库、统计报表都等流程稳定后再补。
+这套结构的重点是先把真实任务跑通。复杂 UI、数据库、统计报表都等流程稳定后再补。
 
 ## 底层能力来源
 

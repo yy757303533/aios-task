@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIOS Task</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>AIOS Task</h1>
+          <p>本地代码、AIOS skills 和测试任务证据的轻量入口</p>
+        </div>
+        <button id="refresh-workspace" class="secondary">刷新 Workspace</button>
+      </header>
+
+      <section class="panel" aria-labelledby="workspace-title">
+        <div class="panel-heading">
+          <h2 id="workspace-title">Workspace 状态</h2>
+          <span id="workspace-summary" class="muted">等待加载</span>
+        </div>
+        <div id="repo-grid" class="repo-grid"></div>
+        <details class="skills-box">
+          <summary>AIOS Skills</summary>
+          <div id="skill-list" class="skill-list"></div>
+        </details>
+      </section>
+
+      <section class="panel" aria-labelledby="task-create-title">
+        <div class="panel-heading">
+          <h2 id="task-create-title">创建任务</h2>
+          <span class="muted">粘贴 Jira / TIC / Jenkins / 环境 / summary.tsv</span>
+        </div>
+        <form id="task-form" class="task-form">
+          <label>
+            任务类型
+            <select id="task-type">
+              <option value="">自动识别</option>
+              <option value="bug_analysis">Bug 分析</option>
+              <option value="bug_verification">Bug 验证</option>
+              <option value="release_regression">发版回归</option>
+              <option value="automation_analysis">自动化结果分析</option>
+            </select>
+          </label>
+          <label>
+            原始输入
+            <textarea id="task-input" rows="6" placeholder="例如：分析 ZSTAC-84946，结合 Jenkins 链接和 159 环境日志"></textarea>
+          </label>
+          <div class="actions">
+            <button type="submit">创建任务</button>
+            <button type="button" id="collect-task" class="secondary" disabled>收集证据</button>
+            <button type="button" id="analyze-task" class="secondary" disabled>生成草稿</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="task-detail-title">
+        <div class="panel-heading">
+          <h2 id="task-detail-title">任务详情</h2>
+          <span id="task-status" class="status neutral">未选择任务</span>
+        </div>
+        <div id="task-meta" class="task-meta"></div>
+        <div id="artifact-tabs" class="artifact-tabs"></div>
+        <pre id="artifact-content" class="artifact-content">创建任务后，这里会展示 code-context、evidence、analysis 和 Jira 评论草稿。</pre>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
